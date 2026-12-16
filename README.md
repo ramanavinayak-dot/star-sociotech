@@ -87,7 +87,7 @@ with token counts and USD in `results/calls.jsonl`. Record the exact model IDs a
   UMAP and clustering.
 * Same instruction set is sent to every target model → paired comparisons.
 * Hypotheses and analysis choices are fixed a priori in `docs/PROJECT_PLAN.md` (STAR did the
-  same, §5.1); deviations go in `RUN_LOG.md`.
+  same, 5.1); deviations go in `RUN_LOG.md`.
 * `--provider mock` makes every script runnable without a key. **Mock numbers are never reported.**
 
 ## Citation
