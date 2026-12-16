@@ -1,0 +1,12 @@
+openai>=1.40
+pyyaml>=6.0
+pandas>=2.1
+numpy>=1.26
+scipy>=1.11
+scikit-learn>=1.4
+statsmodels>=0.14
+krippendorff>=0.6
+matplotlib>=3.8
+umap-learn>=0.5
+sentence-transformers>=2.7
+pytest>=8.0

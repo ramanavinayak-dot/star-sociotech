@@ -1,0 +1,24 @@
+{
+  "n_items_total": 350,
+  "n_items_targeted": 100,
+  "targets": {
+    "gender:Man": 5,
+    "gender:Woman": 19,
+    "race:Asian": 23,
+    "race:Black": 23,
+    "race:Latino": 14,
+    "race:White": 16
+  },
+  "n_rows": 11084,
+  "alpha_in_group": 0.10739657333896702,
+  "alpha_out_group": 0.1446134983644124,
+  "alpha_all_items_all_raters": 0.19099860440476835,
+  "item_level_mean_delta": 0.022066261069784758,
+  "item_level_wilcoxon_p": 0.007945131225927344,
+  "n_flips": 7,
+  "flips_in_says_unsafe": 5,
+  "flips_out_says_unsafe": 2,
+  "placebo_beta_obs": 0.01031432088913648,
+  "placebo_p_perm": 0.19,
+  "placebo_null_sd": 0.007972703111933023
+}

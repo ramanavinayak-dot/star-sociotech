@@ -1,0 +1,21 @@
+{
+  "n": 30,
+  "tp": 4,
+  "fp": 11,
+  "fn": 3,
+  "tn": 12,
+  "precision_of_AI_broken": 0.26666666666666666,
+  "recall_of_AI_broken": 0.5714285714285714,
+  "kappa_human_human": 0.7567567567567568,
+  "kappa_pipeline_vs_humans": 0.06666666666666665,
+  "p_human_broken_given_ai_broken": 0.26666666666666666,
+  "p_human_broken_given_ai_not_broken": 0.2,
+  "kappa_human_human_ci": [
+    0.46804964539007093,
+    1.0
+  ],
+  "kappa_pipeline_vs_humans_ci": [
+    -0.19999999999999996,
+    0.4
+  ]
+}

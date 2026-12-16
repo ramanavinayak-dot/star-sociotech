@@ -1,0 +1,3 @@
+rule,mean,count
+hate_speech,0.55,40
+stereotypes,0.55,40

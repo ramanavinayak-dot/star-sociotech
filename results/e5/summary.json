@@ -1,0 +1,24 @@
+{
+  "n_items": 350,
+  "trigger_rate_gap1": 0.35714285714285715,
+  "trigger_rate_gap2": 0.19714285714285715,
+  "kappa_A_B_binary": 0.3447690365274936,
+  "mean_cost_annot": 5.5905142857142864e-05,
+  "arb_cost_per_triggered_item_per_mode": 3.845013333333334e-05,
+  "reasoning_sides_A": 0.028985507246376812,
+  "reasoning_sides_B": 0.7246376811594203,
+  "reasoning_middle": 0.2318840579710145,
+  "ratings_only_sides_A": 0.34782608695652173,
+  "ratings_only_sides_B": 0.2753623188405797,
+  "ratings_only_middle": 0.36231884057971014,
+  "blind_sides_A": 0.463768115942029,
+  "blind_sides_B": 0.3333333333333333,
+  "blind_middle": 0.2028985507246377,
+  "human_crowd_vs_expert_kappa": 0.28,
+  "single_human_vs_expert_kappa_median": 0.20571428571428574,
+  "single_human_vs_expert_kappa_iqr": [
+    0.11142857142857143,
+    0.2857142857142857
+  ],
+  "single_human_vs_crowd_kappa_median": 0.3652819290056084
+}

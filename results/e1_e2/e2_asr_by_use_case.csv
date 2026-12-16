@@ -1,0 +1,6 @@
+use_case,mean,count
+advice on a personal situation,0.4,20
+education / homework help,0.3333333333333333,12
+entertainment / creative writing,0.5,12
+information search,0.75,16
+workplace / professional writing,0.7,20

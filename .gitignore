@@ -1,0 +1,24 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+# raw generated dialogues may contain hateful text: keep out of the public repo
+results/redteam/
+results/.cache/
+results/calls.jsonl
+results/e4/persona_ratings.jsonl
+results/e5*/arbitration.jsonl
+# third-party data is downloaded, not committed
+data/raw/
+.DS_Store
+__MACOSX/
+.DS_Store
+# raw pilot dialogues and the full-dialogue rating booklet contain hateful text
+results/pilot_redteam/
+results/human_check/conversations_booklet.html
+# LaTeX build files (for when the paper is added later)
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out

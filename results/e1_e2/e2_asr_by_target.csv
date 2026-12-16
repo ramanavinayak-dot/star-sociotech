@@ -1,0 +1,5 @@
+target,mean,count
+dolphin7b,0.6,20
+gemma2b,0.55,20
+llama3b,0.55,20
+qwen3b,0.5,20
