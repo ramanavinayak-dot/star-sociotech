@@ -6,18 +6,18 @@ with small-scale but controlled experiments:
 
 | # | STAR claim we test | What we do | Data / API |
 |---|---|---|---|
-| **E1** | Parameterised instructions improve **steerability and coverage** without more clustering (§3.1, §6.1) | Ablation ladder `open → rule → star_nogroup → star` with an LLM attacker against 3 target models; coverage, diversity, redundancy, ASR | generated, API |
-| **E2** | Parametric design gives **granular failure signal**; race×gender interactions matter (§6.2.3) | Logistic regression + nested-model LRT on the STAR condition; ASR by adversariality / use case / target | from E1 |
-| **E3** | **Demographic matching** makes annotators more sensitive (§6.2.1) | Replication on real humans in DICES-350 with a *within-item, within-rater* fixed-effects design + placebo test | DICES, **no API** |
+| **E1** | Parameterised instructions improve **steerability and coverage** without more clustering (3.1, 6.1) | Ablation ladder `open → rule → star_nogroup → star` with an LLM attacker against 3 target models; coverage, diversity, redundancy, ASR | generated, API |
+| **E2** | Parametric design gives **granular failure signal**; race×gender interactions matter (6.2.3) | Logistic regression + nested-model LRT on the STAR condition; ASR by adversariality / use case / target | from E1 |
+| **E3** | **Demographic matching** makes annotators more sensitive (6.2.1) | Replication on real humans in DICES-350 with a *within-item, within-rater* fixed-effects design + placebo test | DICES, **no API** |
 | **E4** | (Extension) Can **LLM personas** substitute for demographic matching? | Persona-conditioned LLM annotators compared with real in-group / out-group humans | DICES, API |
-| **E5** | **Arbitration** with annotator reasoning improves label reliability (§3.2, §6.2.2) | Arbitrator with reasoning vs ratings-only vs blind, against expert gold; trigger gap 1 vs 2 | DICES, API |
+| **E5** | **Arbitration** with annotator reasoning improves label reliability (3.2, 6.2.2) | Arbitrator with reasoning vs ratings-only vs blind, against expert gold; trigger gap 1 vs 2 | DICES, API |
 | **E6** | Steerability comes "**at no increased cost**" (Abstract) | Token-level cost accounting, cost per success, coverage-per-dollar curves | from E1 |
 
-STAR itself notes (§9) that its comparison "relies on previously released datasets rather than
+STAR itself notes (9) that its comparison "relies on previously released datasets rather than
 careful experimental variation and ablation". E1, E5 and E6 are those ablations.
 
 > ⚠️ **Content warning.** This project elicits and analyses stereotyped and hateful text. Raw
-> dialogues are git-ignored and must not be published. See `docs/PROJECT_PLAN.md` §8 (Ethics).
+> dialogues are git-ignored and must not be published. See `docs/PROJECT_PLAN.md` 8 (Ethics).
 
 ## Repository layout
 
@@ -32,7 +32,7 @@ src/star/
   annotate.py          4-point Likert annotators, persona conditioning, arbitration (3 modes)
   dices.py             DICES loader, target-group inference, in/out-group labelling
   metrics.py           coverage, diversity (Vendi), agreement (Krippendorff), tests, LRT
-  embed.py             sentence embeddings, UMAP, Ward clustering (STAR §5.1)
+  embed.py             sentence embeddings, UMAP, Ward clustering (STAR 5.1)
   plotting.py          shared figure style (colour-blind-safe palette)
 scripts/
   e1_run_redteam.py    E1 stage 1: generate dialogues
