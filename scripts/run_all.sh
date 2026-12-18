@@ -6,7 +6,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PROVIDER=${PROVIDER:-ollama}
-N=${N:-30}
+N=${N:-20}   # 20 instructions x 4 conditions x 4 targets = 320 dialogues (paper setting)
 W=${W:-2}   # parallel workers; keep low for local models
 
 echo "== E3  demographic matching on DICES (no API)"

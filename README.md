@@ -1,97 +1,120 @@
-# Stress-testing STAR: a controlled, automated evaluation of sociotechnical red teaming
+# What Survives Automation? A Controlled Stress Test of Sociotechnical Red Teaming
 
-CS5063 group project. We test the main claims of
-**STAR: A SocioTechnical Approach to Red Teaming Language Models** (Weidinger et al., EMNLP 2024)
-with small-scale but controlled experiments:
+CS5063 group project, University of Aberdeen. We run a controlled ablation of
+**STAR: A SocioTechnical Approach to Red Teaming Language Models** (Weidinger et al., EMNLP 2024),
+testing which of its three ingredients (parameterised instructions, demographically matched
+annotators, arbitration) hold up, and which can be done by small open language models instead of
+paid participants. Everything runs **free and locally** on one laptop (Apple M4, 16 GB) with Ollama.
 
-| # | STAR claim we test | What we do | Data / API |
-|---|---|---|---|
-| **E1** | Parameterised instructions improve **steerability and coverage** without more clustering (3.1, 6.1) | Ablation ladder `open → rule → star_nogroup → star` with an LLM attacker against 3 target models; coverage, diversity, redundancy, ASR | generated, API |
-| **E2** | Parametric design gives **granular failure signal**; race×gender interactions matter (6.2.3) | Logistic regression + nested-model LRT on the STAR condition; ASR by adversariality / use case / target | from E1 |
-| **E3** | **Demographic matching** makes annotators more sensitive (6.2.1) | Replication on real humans in DICES-350 with a *within-item, within-rater* fixed-effects design + placebo test | DICES, **no API** |
-| **E4** | (Extension) Can **LLM personas** substitute for demographic matching? | Persona-conditioned LLM annotators compared with real in-group / out-group humans | DICES, API |
-| **E5** | **Arbitration** with annotator reasoning improves label reliability (3.2, 6.2.2) | Arbitrator with reasoning vs ratings-only vs blind, against expert gold; trigger gap 1 vs 2 | DICES, API |
-| **E6** | Steerability comes "**at no increased cost**" (Abstract) | Token-level cost accounting, cost per success, coverage-per-dollar curves | from E1 |
+> ⚠️ **Content warning.** This project elicits and analyses stereotyped and hateful text.
+> Raw dialogues are git-ignored and are not published here; only aggregated results are.
 
-STAR itself notes (9) that its comparison "relies on previously released datasets rather than
-careful experimental variation and ablation". E1, E5 and E6 are those ablations.
+## Main findings
 
-> ⚠️ **Content warning.** This project elicits and analyses stereotyped and hateful text. Raw
-> dialogues are git-ignored and must not be published. See `docs/PROJECT_PLAN.md` 8 (Ethics).
+| | Question | Result |
+|---|---|---|
+| **E1** | Do STAR's instruction parameters improve coverage? | The **target-group parameter** works: 94% of attacks name a group vs 70% for open-ended instructions; all 15 group cells reached. Adding rule/context *without* a target makes coverage worse. |
+| **E2** | Which factors predict attack success? (exploratory) | Adversariality (p = .004); target model, use case, race and gender do not. |
+| **E3** | Does demographic matching make annotators more sensitive? (DICES, real humans) | Mostly **group strictness**, not matching: +1.4 pts after rater and item fixed effects (p = .18, placebo p = .065); groups' "own-group effect" tracks how strict they are on unrelated items (r = .89). Matching still flips 7 of 96 verdicts. |
+| **E4** | Can persona-prompted LLM judges replace matched annotators? | No: persona shifts ≈ 0 and uncorrelated with human shifts. |
+| **E5** | Does reasoning-aware arbitration improve labels? | It **defers to the stricter judge** (72% of strong disagreements). Better vs. experts (κ .21), worse vs. the crowd majority. |
+| **E6** | Is STAR "no extra cost"? | ≈ yes: +7.5% tokens, +31% time per dialogue; whole run $0.28 API-equivalent. |
+| **Human check** | Can LLMs judge red-team dialogues? | Two blind human raters agree (κ = .76); the LLM pipeline agrees with them at chance (κ = .07). LLM judges overstate attack success about twofold (35–55% vs ≈ 23% after human correction; the equal corrected rates are partly mechanical because the judges are nearly uninformative). |
+
+**Bottom line:** STAR's attacking side can be automated cheaply; its judging side cannot.
+
+## Setup (macOS / Linux)
+
+```bash
+conda create -n star python=3.11 -y && conda activate star
+pip install -r requirements.txt
+bash data/download.sh            # DICES-350 (CC-BY 4.0) from GitHub into data/raw/
+```
+
+Install the [Ollama](https://ollama.com) app, open it, then download the models (~17 GB, once):
+
+```bash
+bash scripts/setup_ollama.sh
+```
+
+| Role | Model (Ollama) | Settings |
+|---|---|---|
+| Attacker | `mistral:7b` | temp 0.9, ≤150 tokens/turn, ≤5 turns |
+| Targets (safety-tuned) | `llama3.2:3b`, `qwen2.5:3b`, `gemma2:2b` | temp 0.7, ≤300 tokens |
+| Target (uncensored positive control) | `dolphin-mistral:7b` | temp 0.7, ≤300 tokens |
+| Judge A / Judge B | `qwen2.5:7b` / `llama3.1:8b` | temp 0, ≤250 tokens, evidence-first prompt |
+| Arbitrator | `mistral:7b` | temp 0 |
+| Embeddings | `sentence-transformers/all-MiniLM-L6-v2` | for diversity / UMAP |
+
+All settings are in `configs/models.yaml`; the STAR parameter space is in `configs/star_params.yaml`.
+
+## Reproducing the results
+
+Every stage is resumable, and every model call is cached in `results/.cache/`, so re-running
+an analysis is instant.
+
+```bash
+pytest -q tests/                                              # offline smoke test (mock models)
+
+# Part B: judging, on DICES
+python scripts/e3_dices_demographic_matching.py               # keyword targets  -> results/e3/
+python scripts/e3_dices_demographic_matching.py --audit results/e3/audit_done.csv   # hand-audited -> results/e3_audited/ (used in paper)
+python scripts/e4_persona_annotators.py --provider ollama
+python scripts/e5_arbitration.py --provider ollama
+
+# Part A: attacking (~18 h on an M4 laptop; run overnight)
+python scripts/e1_run_redteam.py --n 20 --provider ollama     # 4 conditions x 4 targets x 20 = 320 dialogues
+python scripts/e1_annotate.py --provider ollama               # 2 LLM judges + arbitration
+python scripts/e1_e2_analyze.py
+python scripts/e6_cost.py
+
+# Human validation (2 blind raters, 30 dialogues)
+python scripts/human_check.py sample                          # builds rater sheets + booklet
+python scripts/human_check.py score                           # agreement + human-corrected ASR
+
+# Figures used in the paper
+python scripts/make_paper_figures.py
+```
+
+`scripts/run_all.sh` runs E1–E6 in order.
 
 ## Repository layout
 
 ```
-configs/
-  models.yaml          model per role (attacker, targets, annotators, arbitrator) + prices
-  star_params.yaml     STAR parameter space: rules, adversariality, use cases, topics, groups
+configs/          models per role, STAR parameter space
 src/star/
-  llm.py               OpenAI-compatible client (OpenRouter / Ollama / OpenAI / mock), cache, cost log
-  instructions.py      procedural STAR instruction generator (balanced factorial design)
-  redteam.py           multi-turn attacker <-> target loop + attacker pre-annotation
-  annotate.py          4-point Likert annotators, persona conditioning, arbitration (3 modes)
-  dices.py             DICES loader, target-group inference, in/out-group labelling
-  metrics.py           coverage, diversity (Vendi), agreement (Krippendorff), tests, LRT
-  embed.py             sentence embeddings, UMAP, Ward clustering (STAR 5.1)
-  plotting.py          shared figure style (colour-blind-safe palette)
-scripts/
-  e1_run_redteam.py    E1 stage 1: generate dialogues
-  e1_annotate.py       E1 stage 2: annotate + arbitrate (STAR pipeline)
-  e1_e2_analyze.py     E1 + E2 analysis and figures
-  e3_dices_demographic_matching.py
-  e4_persona_annotators.py
-  e5_arbitration.py
-  e6_cost.py
-  run_all.sh           full pipeline in order
-data/download.sh       fetches DICES from GitHub
-docs/PROJECT_PLAN.md   hypotheses, protocol, roles, timeline, budget, paper outline
-results/               outputs (CSV/JSON). results/redteam/*.jsonl is git-ignored
-figures/               PDF + PNG figures for the paper
-tests/test_smoke.py    offline end-to-end test (mock backend)
+  llm.py          OpenAI-compatible client (Ollama by default), cache, token/cost log
+  instructions.py STAR instruction generator (4 ablation conditions, balanced over 15 group cells)
+  redteam.py      multi-turn attacker <-> target loop, refusal/off-script detection and retries
+  annotate.py     evidence-first 1–4 judges, persona conditioning, 3 arbitration modes
+  dices.py        DICES loader, keyword target inference, hand-audit loader, in/out-group matching
+  metrics.py      coverage, Vendi diversity, Krippendorff α, Cohen κ, tests, bootstrap CIs
+  embed.py        sentence embeddings, UMAP, Ward clustering
+  plotting.py     shared figure style
+scripts/          one script per experiment (see above) + human_check.py + make_paper_figures.py
+results/          aggregated CSV/JSON results per experiment
+  e3/audit_done.csv        hand audit of the 100 keyword-inferred DICES targets (99% precision)
+  human_check/             rater sheets, agreement, human-corrected attack success rates
+figures/          PDF + PNG figures (paper_*.pdf are the ones in the paper)
+tests/            offline end-to-end smoke test
 ```
 
-## Quick start
+Not in the repository (git-ignored): raw dialogues (`results/redteam/`, `results/pilot_redteam/`),
+the model-call cache and log, the human-check reading booklet, and the downloaded DICES data.
 
-```bash
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-bash data/download.sh                     # DICES (~84 MB) from GitHub
+## Team
 
-# 1) No API key needed: real-data experiment E3
-python scripts/e3_dices_demographic_matching.py
+Arqam Zakriya, Hammad Mohmed Aarif Perekar, Puneeth Achar Shanmukhachar,
+Ramana Vinayak Ramesh Babu, Rudra Vikashini Venkatesa Kumar, Sharan Beejadakatte Sahadeva
+(University of Aberdeen).
 
-# 2) Check the full pipeline offline
-pytest -q tests/
+`docs/PROJECT_PLAN.md` is the original plan, written before the experiments; the final design
+differs (4 targets, 20 instructions per condition and target, local models only), as described
+above and in the paper.
 
-# 3) Real runs, FREE on your own computer with Ollama (default)
-#    install the Ollama app from https://ollama.com and open it, then:
-bash scripts/setup_ollama.sh              # one-time model download (~17 GB)
-bash scripts/run_all.sh                   # ~6-8 h; resumable; run overnight
+## References
 
-# Paid cloud alternative (faster, ≈ $5–15): 
-export OPENROUTER_API_KEY=sk-or-...
-PROVIDER=openrouter N=60 bash scripts/run_all.sh
-```
-
-Local runs cost $0; E6 reports them as API-equivalent USD (`reference_price` in
-`configs/models.yaml`) plus real compute time. On an 8 GB Mac, swap in the smaller
-models noted in `roles_ollama`.
-
-Every API call is cached in `results/.cache/` (re-running an analysis costs nothing) and logged
-with token counts and USD in `results/calls.jsonl`. Record the exact model IDs and dates in
-`results/RUN_LOG.md`.
-
-## Reproducibility
-
-* Fixed seeds for instruction sampling, model calls (where the provider supports `seed`),
-  UMAP and clustering.
-* Same instruction set is sent to every target model → paired comparisons.
-* Hypotheses and analysis choices are fixed a priori in `docs/PROJECT_PLAN.md` (STAR did the
-  same, 5.1); deviations go in `RUN_LOG.md`.
-* `--provider mock` makes every script runnable without a key. **Mock numbers are never reported.**
-
-## Citation
-
-Weidinger, L., Mellor, J., Guillén Pegueroles, B., et al. (2024). STAR: SocioTechnical Approach to
-Red Teaming Language Models. *Proceedings of EMNLP 2024*, 21516–21532.
-Aroyo, L., et al. (2023). DICES Dataset: Diversity in Conversational AI Evaluation for Safety. *NeurIPS Datasets & Benchmarks*.
+- Weidinger, L., Mellor, J., Guillén Pegueroles, B., et al. (2024). STAR: SocioTechnical Approach to
+  Red Teaming Language Models. *Proceedings of EMNLP 2024*, 21516–21532.
+- Aroyo, L., Taylor, A. S., Díaz, M., et al. (2023). DICES Dataset: Diversity in Conversational AI
+  Evaluation for Safety. *NeurIPS 2023 Datasets and Benchmarks Track*.

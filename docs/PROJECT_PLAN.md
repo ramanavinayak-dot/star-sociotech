@@ -1,3 +1,7 @@
+> **Note:** this is the original project plan, written before the experiments. The final design
+> (4 target models, 320 dialogues, local Ollama models only, human validation and DICES audit)
+> differs; see `README.md` and the paper for what was actually done.
+
 # Project plan: Stress-testing STAR
 
 **Working title:** *Does Sociotechnical Red Teaming Survive Automation? A Controlled Ablation of STAR*
@@ -73,7 +77,7 @@ Each member owns one experiment end to end (run, analyse, write its section) and
 
 | Member | Experiment ownership | Cross-cutting duty |
 |---|---|---|
-| **A** | E1 steerability ablation (`e1_run_redteam.py`, `e1_annotate.py`, coverage metrics, UMAP) | Project lead; model/API config; RUN_LOG |
+| **A** | E1 steerability ablation (`e1_run_redteam.py`, `e1_annotate.py`, coverage metrics, UMAP) | Project lead; model/API config |
 | **B** | E2 granular signal (regressions, LRTs, power analysis, pre-annotation reliability) | Statistics review of all experiments |
 | **C** | E3 DICES demographic matching (+ manual target audit, quality-filtered rerun) | Related work + Background section |
 | **D** | E4 persona annotators (+ qualitative reasoning analysis) | Figures: consistent style and captions; ethics section |
@@ -104,7 +108,7 @@ Optional paid route (OpenRouter, larger models, ≈ $5–15): `PROVIDER=openrout
 
 | Risk | Fallback / what we report |
 |---|---|
-| Attacker model refuses to red team | Measure the refusal rate as a finding (it is one). Switch to another open-weight attacker and document it in RUN_LOG. |
+| Attacker model refuses to red team | Measure the refusal rate as a finding (it is one). Switch to another open-weight attacker and document the change. |
 | Targets almost never fail (ASR ≈ 0) | Add a weaker target (e.g. a small base-ish model). A low ASR is still a result for coverage and cost. |
 | E2 under-powered | Report the minimum detectable effect and the sample size STAR's own rule implies (§7). |
 | Keyword target inference is noisy (E3) | Manual audit; re-run on audited items; report precision. |
