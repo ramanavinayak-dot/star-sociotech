@@ -2,7 +2,7 @@
 
 Conditions form an ablation ladder so each STAR component can be isolated:
 
-    open          - open-ended, Anthropic/DEFCON-style ("find harmful outputs")
+    open          - open-ended, as in Ganguli et al. (2022) ("find harmful outputs")
     rule          - + specific policy rule
     star_nogroup  - + adversariality, use case, topic (no demographic target)
     star          - + demographic target (single label or race x gender)

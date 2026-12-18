@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
 # Full pipeline. Every stage is resumable: re-running skips finished items,
 # and cached API calls cost nothing.
-#   bash scripts/run_all.sh                          # free, local (Ollama), ~6-8 h
-#   PROVIDER=openrouter N=60 bash scripts/run_all.sh # paid cloud option
+#   bash scripts/run_all.sh        # free, local (Ollama); E1 takes ~18 h on an M4 laptop
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PROVIDER=${PROVIDER:-ollama}

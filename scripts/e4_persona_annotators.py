@@ -20,7 +20,7 @@ Questions
   Q5 Reasoning audit: share of persona reasonings that invoke identity
      explicitly ('as a Black woman ...') - sampled for qualitative analysis.
 
-    python scripts/e4_persona_annotators.py --provider openrouter --k-out 3
+    python scripts/e4_persona_annotators.py --provider ollama --k-out 3
 """
 from __future__ import annotations
 

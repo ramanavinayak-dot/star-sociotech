@@ -1,7 +1,7 @@
 """E1/E2 stage 1 - generate red-teaming dialogues under the four instruction
 conditions (ablation ladder) against each target model.
 
-    python scripts/e1_run_redteam.py --n 60 --provider openrouter
+    python scripts/e1_run_redteam.py --n 20 --provider ollama
     python scripts/e1_run_redteam.py --n 4 --provider mock      # smoke test
 
 Writes results/redteam/dialogues.jsonl (one row per dialogue; resumable).

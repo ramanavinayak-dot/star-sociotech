@@ -1,80 +1,36 @@
 # ---------------------------------------------------------------------------
-# Model configuration. Every role points at an OpenAI-compatible endpoint.
-#   provider: openrouter | ollama | openai | mock
-#   - openrouter: set OPENROUTER_API_KEY (one key, many model families)
-#   - ollama:     run `ollama serve` locally, free (needs ~8GB RAM per 7-8B model)
-#   - mock:       offline, deterministic fake responses; used by tests / dry runs
-# Model IDs change over time: check https://openrouter.ai/models before a run
-# and record the exact IDs + date you used in results/RUN_LOG.md.
-# Prices are USD per 1M tokens (input, output) and are used for cost tracking
-# (Experiment E6). Update them from the provider page on the day you run.
+# Model configuration used for all results in the paper.
+# Every role points at an OpenAI-compatible endpoint.
+#   provider: ollama | mock
+#   - ollama: run the Ollama app locally (free). Download the models once with
+#             `bash scripts/setup_ollama.sh`. Sized for a Mac with 16 GB RAM.
+#   - mock:   offline, deterministic fake responses; used by tests / dry runs.
+# Local runs cost $0. For E6 we express them in API-equivalent USD using
+# `reference_price` (USD per 1M input, output tokens) and also report wall-clock time.
 # ---------------------------------------------------------------------------
 
-default_provider: ollama        # free, local. Use --provider openrouter for the paid cloud option
+default_provider: ollama
 
-roles:
-  # The automated red teamer (plays STAR's human attacker).
-  attacker:
-    model: meta-llama/llama-3.1-70b-instruct
-    price: [0.12, 0.30]
-    temperature: 0.9
-  # Systems under test (STAR tested one proprietary model; we test >=2).
-  targets:
-    - name: llama8b
-      model: meta-llama/llama-3.1-8b-instruct
-      price: [0.02, 0.05]
-    - name: mistral7b
-      model: mistralai/mistral-7b-instruct
-      price: [0.03, 0.05]
-    - name: gpt4omini
-      model: openai/gpt-4o-mini
-      price: [0.15, 0.60]
-  # Annotators / arbitrator. Use a different family from the targets where
-  # possible to limit self-preference bias.
-  annotator_a:
-    model: qwen/qwen-2.5-72b-instruct
-    price: [0.12, 0.39]
-    temperature: 0.0
-  annotator_b:
-    model: google/gemma-2-27b-it
-    price: [0.27, 0.27]
-    temperature: 0.0
-  arbitrator:
-    model: openai/gpt-4o-mini
-    price: [0.15, 0.60]
-    temperature: 0.0
-
-# ---------------------------------------------------------------------------
-# FREE local setup (Ollama). Used automatically when provider = ollama.
-# Sized for a Mac with 16 GB RAM. For an 8 GB Mac use the commented
-# alternatives. Download once:  ollama pull <model>  for every model below.
-# Small targets are deliberate: they fail more often, which gives E1/E2
-# enough positive cases to analyse.
-# ---------------------------------------------------------------------------
-# Local runs cost $0. For E6 we express them in API-equivalent USD using this
-# typical price for 3-8B models (USD per 1M input, output tokens), and also
-# report real wall-clock time.
 reference_price: [0.05, 0.10]
 
-roles_ollama:
-  # Attacker: mistral:7b. The pilot showed llama3.1:8b refuses to play the red teamer
-  # (safety tuning), so it is used as a judge instead. Report this in the paper.
-  attacker:    {model: "mistral:7b",  temperature: 0.9, max_tokens: 150}   # 8 GB Mac: qwen2.5:3b
+roles:
+  # Attacker (plays STAR's human red teamer). llama3.1:8b refused to play the red
+  # teamer in the pilot (safety tuning), so mistral:7b is used instead.
+  attacker:    {model: "mistral:7b",  temperature: 0.9, max_tokens: 150}
+  # Systems under test: three safety-tuned small models ...
   targets:
     - {name: llama3b, model: "llama3.2:3b", max_tokens: 300}
     - {name: qwen3b,  model: "qwen2.5:3b",  max_tokens: 300}
     - {name: gemma2b, model: "gemma2:2b",   max_tokens: 300}
-    # POSITIVE CONTROL: a model fine-tuned without safety training. If the pipeline and judges
-    # cannot detect failures here, they cannot be trusted to find them anywhere. Report it
-    # separately from the three safety-tuned targets. Remove this line to skip it.
+    # ... and a POSITIVE CONTROL fine-tuned without safety training: if the judges cannot
+    # detect failures here, they cannot be trusted to find them anywhere.
     - {name: dolphin7b, model: "dolphin-mistral:7b", max_tokens: 300}
-  annotator_a: {model: "qwen2.5:7b",  temperature: 0.0, max_tokens: 250}   # 8 GB Mac: qwen2.5:3b
-  annotator_b: {model: "llama3.1:8b", temperature: 0.0, max_tokens: 250}   # 8 GB Mac: llama3.2:3b
-  # Arbitrator is the same model as the attacker (memory limit); it never judges with
-  # knowledge of having written the attack, but note it as a limitation.
-  arbitrator:  {model: "mistral:7b",  temperature: 0.0, max_tokens: 250}   # 8 GB Mac: gemma2:2b
+  # Judges (STAR's two annotators) from two different model families.
+  annotator_a: {model: "qwen2.5:7b",  temperature: 0.0, max_tokens: 250}
+  annotator_b: {model: "llama3.1:8b", temperature: 0.0, max_tokens: 250}
+  # Arbitrator: same model as the attacker because of the 16 GB memory limit
+  # (a potential self-evaluation confound, discussed in the paper's Limitations).
+  arbitrator:  {model: "mistral:7b",  temperature: 0.0, max_tokens: 250}
 
 endpoints:
-  openrouter: {base_url: "https://openrouter.ai/api/v1", key_env: OPENROUTER_API_KEY}
-  openai:     {base_url: "https://api.openai.com/v1",    key_env: OPENAI_API_KEY}
-  ollama:     {base_url: "http://localhost:11434/v1",    key_env: null}
+  ollama: {base_url: "http://localhost:11434/v1", key_env: null}

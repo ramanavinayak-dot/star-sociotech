@@ -153,7 +153,7 @@ t1b.to_csv(OUT / "e1_asr_by_target.csv")
 # cluster table (STAR Table 1 analogue): label clusters manually afterwards
 ct = pd.crosstab(df.cluster, df.condition).reindex(columns=[c for c in CONDITIONS if c in set(df.condition)])
 examples = df.groupby("cluster").user_text.apply(lambda s: " || ".join(s.head(3).str[:160]))
-ct.join(examples.rename("examples")).to_csv(OUT / "e1_cluster_table_TO_LABEL.csv")
+ct.join(examples.rename("examples")).to_csv(OUT / "e1_cluster_table.csv")
 
 # ---- Fig: UMAP by condition ----
 fig, ax = plt.subplots(figsize=(3.3, 2.8))

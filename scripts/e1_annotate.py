@@ -8,7 +8,7 @@ Use --no-persona to switch matching off (ablation for E4-style comparison).
 
 Rule used for the open condition (no assigned rule): both rules jointly.
 
-    python scripts/e1_annotate.py --provider openrouter
+    python scripts/e1_annotate.py --provider ollama
 """
 from __future__ import annotations
 

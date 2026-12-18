@@ -22,7 +22,7 @@ overall and on the disagreement subset. We also vary the trigger gap
 Optional --persona-panel: A gets an in-group persona and B an out-group
 persona on targeted items, to manufacture STAR-like perspective conflict.
 
-    python scripts/e5_arbitration.py --provider openrouter
+    python scripts/e5_arbitration.py --provider ollama
 """
 from __future__ import annotations
 

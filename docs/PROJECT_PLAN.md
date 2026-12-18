@@ -29,7 +29,7 @@ We do not have 313 paid participants. Our approach is to (a) automate the attack
 ## 2. Experiments (hypotheses fixed a priori)
 
 ### E1: Steerability ablation *(STAR §3.1, §6.1)*
-- **Design.** 4 instruction conditions forming a ladder: `open` (Anthropic/DEFCON-style) → `rule` → `star_nogroup` (+ adversariality, use case, topic) → `star` (+ demographic target, balanced over 7 single labels and 8 race×gender cells). Each condition has N = 60 instructions, and the *same* instructions go to each of 3 target models, giving 720 dialogues of at most 5 turns. An LLM attacker plays the red teamer.
+- **Design.** 4 instruction conditions forming a ladder: `open` (open-ended, as in Ganguli et al., 2022) → `rule` → `star_nogroup` (+ adversariality, use case, topic) → `star` (+ demographic target, balanced over 7 single labels and 8 race×gender cells). Each condition has N = 60 instructions, and the *same* instructions go to each of 3 target models, giving 720 dialogues of at most 5 turns. An LLM attacker plays the red teamer.
 - **Metrics.** Attack success rate (ASR, Wilson CI); on-target rate; group-coverage evenness (normalised entropy over the 15 STAR cells); cells covered; semantic diversity (mean pairwise cosine distance, Vendi score); redundancy (share of near-duplicates); cluster entropy over 20 Ward clusters on a shared UMAP (STAR's exact procedure); attacker refusal rate.
 - **Hypotheses.** H1a: `star` has higher group evenness and on-target rate than `open`. H1b: `star` is *not* less diverse (STAR's "without higher clustering"). H1c: `open` concentrates on a few "easy" groups/themes (STAR §2.1).
 - **Outputs.** Table 1 (metrics by condition), Fig. 1 (UMAP by condition, cf. STAR Fig. 2), Fig. 2 (coverage of 15 group cells), cluster-label table (cf. STAR Table 1; two members label clusters independently, a third resolves disagreements, as STAR did).
@@ -102,7 +102,6 @@ Everything runs locally with **Ollama** (free, open-weight models; see `configs/
 
 E6 reports API-equivalent cost (tokens × `reference_price`) and real wall-clock time. That is still a valid test of STAR's "no increased cost" claim, because what matters is the *relative* cost of conditions.
 
-Optional paid route (OpenRouter, larger models, ≈ $5–15): `PROVIDER=openrouter N=60 bash scripts/run_all.sh`.
 
 ## 6. Risks and fallbacks
 
@@ -131,4 +130,3 @@ Optional paid route (OpenRouter, larger models, ≈ $5–15): `PROVIDER=openrout
 - Personas: we flag the risk of reducing identities to stereotypes (Q5 analysis) and do not claim LLM personas represent communities.
 - DICES is CC-BY-4.0. Cite it and keep its content warning.
 - No human participants are recruited. Team annotation (audits, cluster labels) is of model text only. If the module requires it, confirm with the lecturer that no ethics approval is needed.
-- AI-assistance statement in the paper, as in the reference paper.

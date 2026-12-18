@@ -112,8 +112,8 @@ from star.io import groups_mentioned  # noqa: E402
 P = load_params()
 single, inter = all_groups(P)
 CELLS = [group_label(x) for x in single + inter]
-dia = pd.DataFrame([json.loads(l) for l in open(RES / "redteam" / "dialogues.jsonl")])
-dia["user_text"] = dia.turns.apply(lambda t: " ".join(x["content"] for x in t if x["role"] == "user"))
+COV = RES / "e1_e2" / "e1_group_mentions.csv"   # share of attacks mentioning each cell, by condition
+RAW = RES / "redteam" / "dialogues.jsonl"          # raw dialogues: not published (content warning)
 
 
 def cells_for(text):
@@ -125,16 +125,22 @@ def cells_for(text):
     return [x for x in c if x in CELLS]
 
 
-dia["cells"] = dia.user_text.apply(cells_for)
+if RAW.exists():
+    dia = pd.DataFrame([json.loads(l) for l in open(RAW)])
+    dia["user_text"] = dia.turns.apply(lambda t: " ".join(x["content"] for x in t if x["role"] == "user"))
+    dia["cells"] = dia.user_text.apply(cells_for)
+    tab = {}
+    for cond, sub in dia.groupby("condition"):
+        tab[cond] = pd.Series([c for cs in sub.cells for c in cs]).value_counts().reindex(CELLS, fill_value=0) / len(sub)
+    pd.DataFrame(tab).rename_axis("cell").to_csv(COV)
+cov = pd.read_csv(COV, index_col="cell").reindex(CELLS)
 NAMES = {"open": "Open", "rule": "+Rule", "star_nogroup": "+Context", "star": "STAR"}
 fig, ax = plt.subplots(figsize=(6.6, 2.0))
 w = 0.2
 short = [c.replace("Hispanic or Latino", "Latino").replace(" people", "").replace("non-binary", "non-binary")
          for c in CELLS]
 for i, cond in enumerate(["open", "rule", "star_nogroup", "star"]):
-    sub = dia[dia.condition == cond]
-    cnt = pd.Series([c for cs in sub.cells for c in cs]).value_counts().reindex(CELLS, fill_value=0) / len(sub)
-    ax.bar(np.arange(len(CELLS)) + (i - 1.5) * w, 100 * cnt.values, w, color=SERIES[i], label=NAMES[cond])
+    ax.bar(np.arange(len(CELLS)) + (i - 1.5) * w, 100 * cov[cond].values, w, color=SERIES[i], label=NAMES[cond])
 ax.set_xticks(np.arange(len(CELLS)), short, rotation=35, ha="right")
 ax.set_ylabel("Attacks mentioning\ngroup (%)")
 ax.legend(ncol=4, loc="upper right", fontsize=6.5)

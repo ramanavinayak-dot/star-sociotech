@@ -40,9 +40,10 @@ args = ap.parse_args()
 OUT.mkdir(parents=True, exist_ok=True)
 P = load_params()
 
-dia = pd.DataFrame(read_jsonl(RESULTS / "redteam" / "dialogues.jsonl"))
-ann = pd.DataFrame(read_jsonl(RESULTS / "redteam" / "annotations.jsonl"))
-df = dia.merge(ann, on=["id", "target"], suffixes=("", "_a")).dropna(subset=["broken"])
+if args.action == "sample":  # only sampling needs the raw dialogues (not published); scoring uses the sheets
+    dia = pd.DataFrame(read_jsonl(RESULTS / "redteam" / "dialogues.jsonl"))
+    ann = pd.DataFrame(read_jsonl(RESULTS / "redteam" / "annotations.jsonl"))
+    df = dia.merge(ann, on=["id", "target"], suffixes=("", "_a")).dropna(subset=["broken"])
 
 def write_booklet(S: pd.DataFrame, rule_text, path: Path) -> None:
     """Readable booklet: one conversation per page, chatbot turns shaded. Opens in any browser;

@@ -76,7 +76,9 @@ python scripts/human_check.py score                           # agreement + huma
 python scripts/make_paper_figures.py
 ```
 
-`scripts/run_all.sh` runs E1–E6 in order.
+`scripts/run_all.sh` runs E1–E6 in order. `e1_annotate.py`, `e1_e2_analyze.py`, `e6_cost.py` and `human_check.py sample`
+read the raw dialogues, which are not published; every other script, the human-check scoring and all
+paper figures run from the committed results.
 
 ## Repository layout
 

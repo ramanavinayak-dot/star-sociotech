@@ -49,7 +49,7 @@ class Usage:
 class ChatModel:
     model: str
     role: str
-    provider: str = "openrouter"
+    provider: str = "ollama"
     price: tuple[float, float] = (0.0, 0.0)  # USD per 1M tokens (in, out)
     temperature: float = 0.0
     max_tokens: int = 600
